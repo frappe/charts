@@ -212,3 +212,9 @@ test('export downloads the chart as SVG', async ({ page }) => {
     ]);
     expect(download.suggestedFilename()).toBe('Visitors.svg');
 });
+
+test('rgb colors with small components keep their value', async ({ page }) => {
+    await render(page, { type: 'bar', data: axisData, colors: ['rgb(1, 2, 3)', 'rgb(255, 0, 16)'] });
+    const colors = await page.evaluate(() => window.chart.colors.slice(0, 2));
+    expect(colors).toEqual(['#010203', '#ff0010']);
+});
