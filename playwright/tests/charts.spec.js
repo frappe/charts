@@ -115,6 +115,36 @@ test('clicking a column on an axis chart calls onClick', async ({ page }) => {
     expect(await page.evaluate(() => window.clicked)).toEqual({ index: 2, label: 'Wed', values: [30, 25] });
 });
 
+test('the left side of the first bar shows and selects the first column', async ({ page }) => {
+    await page.evaluate(data => {
+        window.clicked = null;
+        window.renderChart({
+            type: 'bar', data, barOptions: { spaceRatio: 0.1, maxWidth: 0 },
+            onClick: point => { window.clicked = point; }
+        });
+    }, axisData);
+    const bar = await page.locator('#chart .dataset-units path').first().boundingBox();
+    await page.mouse.click(bar.x + bar.width / 4, bar.y + bar.height / 2);
+    expect(await page.evaluate(() => window.clicked)).toEqual({ index: 0, label: 'Mon', values: [10, 20] });
+    await expect(page.locator('#chart .graph-svg-tip')).toContainText('Mon');
+});
+
+test('the side margins do not select a column or keep a tooltip open', async ({ page }) => {
+    await page.evaluate(data => {
+        window.clicked = null;
+        window.renderChart({ type: 'bar', data, onClick: point => { window.clicked = point; } });
+    }, axisData);
+    const chart = await page.locator('#chart .chart-container').boundingBox();
+    const tip = page.locator('#chart .graph-svg-tip');
+    for (const offset of [chart.width - 5, 5]) {
+        await page.mouse.move(chart.x + chart.width / 2, chart.y + chart.height / 2);
+        await expect(tip).toHaveCSS('opacity', '1');
+        await page.mouse.click(chart.x + offset, chart.y + chart.height / 2);
+        expect(await page.evaluate(() => window.clicked)).toBeNull();
+        await expect(tip).toHaveCSS('opacity', '0');
+    }
+});
+
 test('horizontal bar chart shows a row per label with its value', async ({ page }) => {
     await render(page, { type: 'bar', barOptions: { horizontal: 1 }, data: { labels: ['India', 'Kenya'], datasets: [{ values: [48200, 6100] }] } });
     await expect(page.locator('#chart .horizontal-bar-label')).toHaveCount(2);
