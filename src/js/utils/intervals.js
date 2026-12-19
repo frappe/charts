@@ -201,9 +201,11 @@ export function isInRange2D(coord, minCoord, maxCoord) {
 }
 
 export function getClosestInArray(goal, arr, index = false) {
+	if (!arr.length) return index ? -1 : [];
+
 	let closest = arr.reduce(function (prev, curr) {
 		return (Math.abs(curr - goal) < Math.abs(prev - goal) ? curr : prev);
-	}, []);
+	});
 
 	return index ? arr.indexOf(closest) : closest;
 }
