@@ -258,3 +258,18 @@ test('rgb colors with small components keep their value', async ({ page }) => {
     const colors = await page.evaluate(() => window.chart.colors.slice(0, 2));
     expect(colors).toEqual(['#010203', '#ff0010']);
 });
+
+test('shortened y axis numbers match the axis values', async ({ page }) => {
+    const yLabels = () => page.locator('#chart .y.axis text').allTextContents();
+    const draw = values => render(page, {
+        type: 'line',
+        data: { labels: ['a', 'b'], datasets: [{ values }] },
+        axisOptions: { shortenYAxisNumbers: 1 }
+    });
+    await draw([40000, 120000]);
+    expect(await yLabels()).toEqual(['0', '25K', '50K', '75K', '100K', '125K']);
+    await draw([400, 1200]);
+    expect(await yLabels()).toEqual(['0', '250', '500', '750', '1K', '1.25K']);
+    await draw([-12000000, 3000000]);
+    expect(await yLabels()).toEqual(['-12.5M', '-10M', '-7.5M', '-5M', '-2.5M', '0', '2.5M', '5M']);
+});
