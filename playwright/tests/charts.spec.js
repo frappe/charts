@@ -252,3 +252,9 @@ test('y axis of decimal data on a step starts at the data', async ({ page }) => 
     await render(page, { type: 'line', data: { labels: ['a', 'b', 'c'], datasets: [{ values: [0.3, 0.5, 0.7] }] } });
     expect(await yLabels()).toEqual(['0.3', '0.4', '0.5', '0.6', '0.7']);
 });
+
+test('rgb colors with small components keep their value', async ({ page }) => {
+    await render(page, { type: 'bar', data: axisData, colors: ['rgb(1, 2, 3)', 'rgb(255, 0, 16)'] });
+    const colors = await page.evaluate(() => window.chart.colors.slice(0, 2));
+    expect(colors).toEqual(['#010203', '#ff0010']);
+});

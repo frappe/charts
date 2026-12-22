@@ -38,7 +38,7 @@ export function lightenDarkenColor(color, amt) {
 	let r = limitColor((num >> 16) + amt);
 	let b = limitColor(((num >> 8) & 0x00FF) + amt);
 	let g = limitColor((num & 0x0000FF) + amt);
-	return (usePound ? "#" : "") + (g | (b << 8) | (r << 16)).toString(16);
+	return (usePound ? "#" : "") + (g | (b << 8) | (r << 16)).toString(16).padStart(6, '0');
 }
 
 export function isValidColor(string) {
@@ -53,7 +53,7 @@ export const getColor = (color) => {
 	// When RGB color, convert to hexadecimal (alpha value is omitted)
 	if((/rgb[a]{0,1}\([\d, ]+\)/gim).test(color)) {
 		return (/\D+(\d*)\D+(\d*)\D+(\d*)/gim).exec(color)
-			.map((x, i) => (i !== 0 ? Number(x).toString(16) : '#'))
+			.map((x, i) => (i !== 0 ? Number(x).toString(16).padStart(2, '0') : '#'))
 			.reduce((c, ch) => `${c}${ch}`);
 	}
 	return PRESET_COLOR_MAP[color] || color;
