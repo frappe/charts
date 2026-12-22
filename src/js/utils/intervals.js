@@ -33,20 +33,39 @@ function getNiceStep(range) {
 	return niceStep * magnitude;
 }
 
+// Math.floor / Math.ceil of value / step, except that a quotient within
+// rounding error of a whole number counts as that number. 0.3 / 0.1 is
+// 2.9999999999999996, so flooring it put an extra interval below 0.3.
+function wholeSteps(value, step) {
+	let q = value / step;
+	let n = Math.round(q);
+	return Math.abs(q - n) <= 8 * Number.EPSILON * Math.max(1, Math.abs(n)) ? n : null;
+}
+
+function floorSteps(value, step) {
+	let n = wholeSteps(value, step);
+	return n === null ? Math.floor(value / step) : n;
+}
+
+function ceilSteps(value, step) {
+	let n = wholeSteps(value, step);
+	return n === null ? Math.ceil(value / step) : n;
+}
+
 function getChartIntervals(maxValue, minValue = 0) {
 	let magnitude = Math.pow(10, normalize(maxValue)[1]);
-	let lowerBound = Math.floor(minValue / magnitude) * magnitude;
+	let lowerBound = floorSteps(minValue, magnitude) * magnitude;
 	if (maxValue > minValue && minValue - lowerBound > maxValue - minValue) {
 		let dataStep = getNiceStep(maxValue - minValue);
-		lowerBound = Math.floor(minValue / dataStep) * dataStep;
+		lowerBound = floorSteps(minValue, dataStep) * dataStep;
 	}
 	let step = magnitude;
 	let noOfParts = 5;
 
 	if (maxValue > lowerBound) {
 		step = getNiceStep(maxValue - lowerBound);
-		lowerBound = Math.floor(lowerBound / step) * step;
-		noOfParts = Math.ceil((maxValue - lowerBound) / step);
+		lowerBound = floorSteps(lowerBound, step) * step;
+		noOfParts = ceilSteps(maxValue - lowerBound, step);
 	}
 
 	let intervals = [];

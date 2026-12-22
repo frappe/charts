@@ -242,3 +242,13 @@ test('export downloads the chart as SVG', async ({ page }) => {
     ]);
     expect(download.suggestedFilename()).toBe('Visitors.svg');
 });
+
+test('y axis of decimal data on a step starts at the data', async ({ page }) => {
+    // 0.3 / 0.1 is 2.9999999999999996 in floating point, which put an extra 0.2 below the data;
+    // the same data times ten starts at 3
+    const yLabels = () => page.locator('#chart .y.axis text').allTextContents();
+    await render(page, { type: 'line', data: { labels: ['a', 'b', 'c'], datasets: [{ values: [3, 5, 7] }] } });
+    expect(await yLabels()).toEqual(['3', '4', '5', '6', '7']);
+    await render(page, { type: 'line', data: { labels: ['a', 'b', 'c'], datasets: [{ values: [0.3, 0.5, 0.7] }] } });
+    expect(await yLabels()).toEqual(['0.3', '0.4', '0.5', '0.6', '0.7']);
+});
