@@ -53,6 +53,28 @@ test('mixed chart draws bars and a line', async ({ page }) => {
     await expect(page.locator('#chart path.line-graph-path')).toHaveCount(1);
 });
 
+test('bars of a mixed chart keep their place wherever the line is listed', async ({ page }) => {
+    const bars = [
+        { name: 'Sales', chartType: 'bar', values: [10, 40, 30] },
+        { name: 'Returns', chartType: 'bar', values: [5, 10, 8] }
+    ];
+    const line = { name: 'Target', chartType: 'line', values: [20, 30, 25] };
+    // read in one step: the chart redraws itself once after it is added to the page
+    const barLefts = () => page.evaluate(() => [...document.querySelectorAll('#chart .dataset-bars path')]
+        .map(el => Math.round(el.getBoundingClientRect().left)));
+    const draw = datasets => render(page, { type: 'axis-mixed', data: { labels: ['Jan', 'Feb', 'Mar'], datasets } });
+
+    await draw([...bars, line]);
+    const expected = await barLefts();
+    expect(expected).toHaveLength(6);
+    for (const datasets of [[line, ...bars], [bars[0], line, bars[1]]]) {
+        await draw(datasets);
+        expect(await barLefts()).toEqual(expected);
+        await page.evaluate(() => window.chart.updateDataset([12, 18, 24], 0));
+        expect(await barLefts()).toEqual(expected);
+    }
+});
+
 test('time x axis spaces line points by date', async ({ page }) => {
     const data = { labels: ['2017-01-01', '2017-01-02', '2017-01-10'], datasets: [{ values: [1, 2, 10] }] };
     const gaps = () => page.evaluate(() => {

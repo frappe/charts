@@ -465,7 +465,7 @@ export default class AxisChart extends BaseChart {
 		let barDatasets = this.state.datasets.filter(d => d.chartType === 'bar');
 		let lineDatasets = this.state.datasets.filter(d => d.chartType === 'line');
 
-		let barsConfigs = barDatasets.map(d => {
+		let barsConfigs = barDatasets.map((d, barIndex) => {
 			let index = d.index;
 			return [
 				'barGraph' + '-' + d.index,
@@ -497,7 +497,7 @@ export default class AxisChart extends BaseChart {
 
 					let xPositions = s.xAxis.positions.map(x => x - barsWidth / 2);
 					if (!stacked) {
-						xPositions = xPositions.map(p => p + barWidth * index + gap / 2);
+						xPositions = xPositions.map(p => p + barWidth * barIndex + gap / 2);
 					}
 
 					let labels = new Array(s.datasetLength).fill('');
