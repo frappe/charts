@@ -322,13 +322,10 @@ export default class AxisChart extends BaseChart {
 
 	calcYExtremes() {
 		let s = this.state;
-		if (this.barOptions.stacked) {
-			s.yExtremes = s.datasets[s.datasets.length - 1].cumulativeYPos;
-			return;
-		}
+		let key = this.barOptions.stacked ? 'cumulativeYPos' : 'yPositions';
 		s.yExtremes = new Array(s.datasetLength).fill(9999);
 		s.datasets.map(d => {
-			d.yPositions.map((pos, j) => {
+			d[key].map((pos, j) => {
 				if (pos < s.yExtremes[j]) {
 					s.yExtremes[j] = pos;
 				}
@@ -366,7 +363,8 @@ export default class AxisChart extends BaseChart {
 			let positive = new Array(this.state.datasetLength).fill(0);
 			let negative = new Array(this.state.datasetLength).fill(0);
 			this.data.datasets.map(d => {
-				d[key] = d.values.map((value, i) => value < 0
+				// only bars stack, a line keeps its own values
+				d[key] = d.chartType !== 'bar' ? d.values : d.values.map((value, i) => value < 0
 					? (negative[i] += value)
 					: (positive[i] += value));
 			});
@@ -504,7 +502,7 @@ export default class AxisChart extends BaseChart {
 					if (this.config.valuesOverPoints) {
 						if (!stacked) {
 							labels = d.values.map(v => this.formatValueLabel(v));
-						} else if (d.index === s.datasets.length - 1) {
+						} else if (d.index === barDatasets[barDatasets.length - 1].index) {
 							labels = d.cumulativeYs.map(v => this.formatValueLabel(v));
 						}
 					}

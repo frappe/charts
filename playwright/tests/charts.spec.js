@@ -53,6 +53,45 @@ test('mixed chart draws bars and a line', async ({ page }) => {
     await expect(page.locator('#chart path.line-graph-path')).toHaveCount(1);
 });
 
+test('a line in a stacked chart does not become part of the stack', async ({ page }) => {
+    const labels = ['Jan', 'Feb', 'Mar'];
+    const bars = [
+        { name: 'Sales', chartType: 'bar', values: [10, 40, 30] },
+        { name: 'Services', chartType: 'bar', values: [5, 10, 10] }
+    ];
+    const line = { name: 'Target', chartType: 'line', values: [50, 45, 25] };
+    const draw = datasets => render(page, {
+        type: 'axis-mixed',
+        barOptions: { stacked: 1 },
+        valuesOverPoints: 1,
+        data: { labels, datasets }
+    });
+    // read in one step: the chart redraws itself once after it is added to the page
+    const stack = () => page.evaluate(() => {
+        const box = el => el.getBoundingClientRect();
+        const bars = [...document.querySelectorAll('#chart .dataset-bars path')].map(box);
+        return {
+            bars: bars.map(b => [Math.round(b.top), Math.round(b.bottom)]),
+            totals: [...document.querySelectorAll('#chart .dataset-bars .data-point-value')].map(el => el.textContent),
+            top: window.chart.state.yExtremes,
+            yLabels: window.chart.state.yAxis.labels
+        };
+    });
+
+    await draw([...bars, line]);
+    const expected = await stack();
+    expect(expected.bars).toHaveLength(6);
+    expect(expected.totals).toEqual(['15', '50', '40']);
+    expect(expected.yLabels).toEqual([0, 10, 20, 30, 40, 50]);
+    // the first bar of every column stands on the zero line
+    expect(new Set(expected.bars.slice(0, 3).map(b => b[1])).size).toBe(1);
+
+    for (const datasets of [[line, ...bars], [bars[0], line, bars[1]]]) {
+        await draw(datasets);
+        expect(await stack()).toEqual(expected);
+    }
+});
+
 test('time x axis spaces line points by date', async ({ page }) => {
     const data = { labels: ['2017-01-01', '2017-01-02', '2017-01-10'], datasets: [{ values: [1, 2, 10] }] };
     const gaps = () => page.evaluate(() => {
