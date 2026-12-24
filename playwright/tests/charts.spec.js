@@ -78,6 +78,19 @@ test('x axis labels can be rotated', async ({ page }) => {
     await expect(labels.nth(1)).toHaveText('Acme Corporation');
 });
 
+test('numeric x axis labels are skipped like text labels', async ({ page }) => {
+    const years = Array.from({ length: 60 }, (_, i) => 1961 + i);
+    const datasets = [{ values: years.map((_, i) => i) }];
+    const shownLabels = async labels => {
+        await render(page, { type: 'line', data: { labels, datasets } });
+        return (await page.locator('#chart .x.axis text').allTextContents()).filter(Boolean);
+    };
+    const shown = await shownLabels(years.map(String));
+    expect(shown.length).toBeGreaterThan(5);
+    expect(shown.length).toBeLessThan(60);
+    expect(await shownLabels(years)).toEqual(shown);
+});
+
 test('close line values over points do not overlap', async ({ page }) => {
     await render(page, { type: 'line', valuesOverPoints: 1, data: { labels: ['Jan', 'Feb'], datasets: [{ values: [1500, 1968] }, { values: [900, 1967] }] } });
     const boxes = await page.locator('#chart .data-point-value').evaluateAll(els => els.filter(e => e.textContent.startsWith('196')).map(e => e.getBoundingClientRect().toJSON()));
