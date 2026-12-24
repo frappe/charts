@@ -53,6 +53,18 @@ test('mixed chart draws bars and a line', async ({ page }) => {
     await expect(page.locator('#chart path.line-graph-path')).toHaveCount(1);
 });
 
+test('missing values at the end of a dataset are zero', async ({ page }) => {
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu'];
+    const drawn = () => page.evaluate(() => window.chart.state.datasets.map(d => d.values));
+    for (const type of ['bar', 'line']) {
+        await render(page, { type, data: { labels, datasets: [{ values: [10, 40] }, { values: [] }] } });
+        expect(await drawn()).toEqual([[10, 40, 0, 0], [0, 0, 0, 0]]);
+    }
+
+    await page.evaluate(l => window.chart.update({ labels: l, datasets: [{ values: [5] }, { values: [6, 7] }] }), labels);
+    expect(await drawn()).toEqual([[5, 0, 0, 0], [6, 7, 0, 0]]);
+});
+
 test('time x axis spaces line points by date', async ({ page }) => {
     const data = { labels: ['2017-01-01', '2017-01-02', '2017-01-10'], datasets: [{ values: [1, 2, 10] }] };
     const gaps = () => page.evaluate(() => {

@@ -47,7 +47,7 @@ export function shuffle(array) {
  * @param {Boolean} start fill at start?
  */
 export function fillArray(array, count, element, start=false) {
-	if(!element) {
+	if(element === undefined) {
 		element = start ? array[0] : array[array.length - 1];
 	}
 	let fillerArray = new Array(Math.abs(count)).fill(element);
