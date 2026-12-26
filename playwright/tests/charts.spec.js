@@ -258,3 +258,19 @@ test('rgb colors with small components keep their value', async ({ page }) => {
     const colors = await page.evaluate(() => window.chart.colors.slice(0, 2));
     expect(colors).toEqual(['#010203', '#ff0010']);
 });
+
+test('line chart with more values than the call argument limit draws', async ({ page }) => {
+    // Math.max(...values) threw "Maximum call stack size exceeded" past about 120k values
+    const n = 150000;
+    await page.evaluate(n => window.renderChart({
+        type: 'line',
+        lineOptions: { hideDots: 1 },
+        axisOptions: { xIsSeries: 1 },
+        data: {
+            labels: Array.from({ length: n }, (_, i) => `${i}`),
+            datasets: [{ values: Array.from({ length: n }, (_, i) => i % 100) }]
+        }
+    }), n);
+    await expect(page.locator('#chart path.line-graph-path')).toHaveCount(1);
+    expect(await page.locator('#chart .y.axis text').allTextContents()).toContain('100');
+});

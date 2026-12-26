@@ -81,8 +81,10 @@ export function calcChartIntervals(values, withMinimum = false, range = {}) {
 	// Calculates best-fit y intervals from given values
 	// and returns the interval array
 
-	let maxValue = Math.max(...values);
-	let minValue = Math.min(...values);
+	// reduce, not Math.max(...values): one argument per value throws
+	// "Maximum call stack size exceeded" past about 120k values.
+	let maxValue = values.reduce((a, b) => Math.max(a, b), -Infinity);
+	let minValue = values.reduce((a, b) => Math.min(a, b), Infinity);
 
 	if (range.max !== undefined) {
 		maxValue = maxValue > range.max ? maxValue : range.max;
@@ -233,7 +235,7 @@ export function calcDistribution(values, distributionSize) {
 	// Assume non-negative values,
 	// implying distribution minimum at zero
 
-	let dataMaxValue = Math.max(...values);
+	let dataMaxValue = values.reduce((a, b) => Math.max(a, b), -Infinity);
 
 	let distributionStep = 1 / (distributionSize - 1);
 	let distribution = [];
