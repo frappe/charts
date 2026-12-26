@@ -111,7 +111,7 @@ export function getShortenedLabels(chartWidth, labels = [], isSeries = true, ser
 	let seriesMultiple;
 	if (isSeries) {
 		// Find the maximum label length for spacing calculations
-		let maxLabelLength = Math.max(...labels.map(label => label.length));
+		let maxLabelLength = labels.reduce((max, label) => Math.max(max, label.length), -Infinity);
 		seriesMultiple = Math.ceil(maxLabelLength / allowedLetters);
 	}
 
